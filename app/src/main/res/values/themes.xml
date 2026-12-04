@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.App" parent="Theme.AppCompat.DayNight.NoActionBar"/>
+    <string name="app_name">Network SpeedMeter</string>
+</resources>
