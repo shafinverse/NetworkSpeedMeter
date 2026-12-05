@@ -44,3 +44,4 @@ jobs:
           tag_name: v1.0-${{ github.run_number }}
           name: Network SpeedMeter v1.0 (build ${{ github.run_number }})
           files: Network-SpeedMeter.apk
+          
