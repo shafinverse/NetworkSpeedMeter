@@ -27,7 +27,19 @@ jobs:
           gradle-version: 8.7
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --console=plain
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+
+      - name: Show the real error on the summary page
+        if: failure()
+        run: |
+          echo "Build failed. Real errors:"
+          grep -hE '^e: |error: |AAPT|Execution failed|Could not |Unresolved|not found' build.log \
+            | sed 's#file:///home/runner/work/[^/]*/[^/]*/##' | sort -u | head -15 \
+            | while IFS= read -r line; do echo "::error::$line"; done
+          grep -h -A4 'What went wrong' build.log | head -8 \
+            | while IFS= read -r line; do echo "::error::$line"; done
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Network-SpeedMeter.apk
@@ -44,4 +56,3 @@ jobs:
           tag_name: v1.0-${{ github.run_number }}
           name: Network SpeedMeter v1.0 (build ${{ github.run_number }})
           files: Network-SpeedMeter.apk
-          
