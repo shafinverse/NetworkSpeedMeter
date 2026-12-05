@@ -21,6 +21,34 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Prepare Gradle project files
+        run: |
+          APP=$(find . -type f -path '*/app/build.gradle.kts' | head -1)
+          if [ -z "$APP" ]; then
+            echo "::error::app/build.gradle.kts not found in the repo. Upload the app folder."
+            ls -R | head -40
+            exit 1
+          fi
+          ROOT=$(dirname "$(dirname "$APP")")
+          echo "PROJECT_DIR=$ROOT" >> "$GITHUB_ENV"
+          cd "$ROOT"
+          rm -f settings.gradle build.gradle
+          cat > settings.gradle.kts <<'EOT'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "NetworkSpeedMeter"
+          include(":app")
+          EOT
+          cat > build.gradle.kts <<'EOT'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOT
+          printf 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8\n' > gradle.properties
+          echo "Project root: $ROOT"
+          ls -la
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -29,20 +57,21 @@ jobs:
       - name: Build debug APK
         run: |
           set -o pipefail
-          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Show the real error on the summary page
         if: failure()
         run: |
           echo "Build failed. Real errors:"
-          grep -hE '^e: |error: |AAPT|Execution failed|Could not |Unresolved|not found' build.log \
+          grep -hiE '^e: |error: |aapt|execution failed|could not|unresolved|not found|reason:' build.log \
             | sed 's#file:///home/runner/work/[^/]*/[^/]*/##' | sort -u | head -15 \
             | while IFS= read -r line; do echo "::error::$line"; done
           grep -h -A4 'What went wrong' build.log | head -8 \
             | while IFS= read -r line; do echo "::error::$line"; done
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Network-SpeedMeter.apk
+        run: cp "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk" Network-SpeedMeter.apk
 
       - name: Upload APK as artifact
         uses: actions/upload-artifact@v4
