@@ -1,0 +1,22 @@
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory android:title="@string/cat_appearance">
+        <ListPreference android:key="theme" android:title="@string/theme" android:entries="@array/theme_entries" android:entryValues="@array/theme_values" android:defaultValue="system" app:useSimpleSummaryProvider="true"/>
+        <ListPreference android:key="accent" android:title="@string/accent" android:entries="@array/accent_entries" android:entryValues="@array/accent_values" android:defaultValue="teal" app:useSimpleSummaryProvider="true"/>
+        <ListPreference android:key="language" android:title="@string/language" android:entries="@array/lang_entries" android:entryValues="@array/lang_values" android:defaultValue="system" app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/cat_limit">
+        <SwitchPreferenceCompat android:key="limit_on" android:title="@string/limit_on" android:summary="@string/limit_on_sum" android:defaultValue="false"/>
+        <EditTextPreference android:key="limit_gb" android:title="@string/limit_gb" android:defaultValue="10" app:useSimpleSummaryProvider="true"/>
+        <ListPreference android:key="limit_scope" android:title="@string/limit_scope" android:entries="@array/scope_entries" android:entryValues="@array/scope_values" android:defaultValue="mobile" app:useSimpleSummaryProvider="true"/>
+        <EditTextPreference android:key="cycle_day" android:title="@string/cycle_day" android:defaultValue="1" app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/cat_notif">
+        <ListPreference android:key="status_value" android:title="@string/status_value" android:entries="@array/sv_entries" android:entryValues="@array/sv_values" android:defaultValue="down" app:useSimpleSummaryProvider="true"/>
+        <ListPreference android:key="units" android:title="@string/units" android:entries="@array/units_entries" android:entryValues="@array/units_values" android:defaultValue="bytes" app:useSimpleSummaryProvider="true"/>
+        <SwitchPreferenceCompat android:key="start_boot" android:title="@string/start_boot" android:defaultValue="true"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/cat_data">
+        <Preference android:key="clear_history" android:title="@string/clear_history"/>
+        <Preference android:key="about" android:title="@string/about" android:summary="Network SpeedMeter 1.0"/>
+    </PreferenceCategory>
+</PreferenceScreen>

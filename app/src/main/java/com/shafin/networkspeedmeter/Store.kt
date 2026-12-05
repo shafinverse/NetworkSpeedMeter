@@ -28,6 +28,10 @@ object Store {
         val a = JSONArray(); (tests(c) + o).forEach { a.put(it) }
         p(c).edit().putString("tests", a.toString()).apply()
     }
-    fun clearTests(c: Context) = p(c).edit().remove("tests").apply()
-    fun size(b: Long): String = if (b >= 1e9) String.format(Locale.US, "%.2f GB", b / 1e9) else String.format(Locale.US, "%.1f MB", b / 1e6)
+    fun clearAll(c: Context) = p(c).edit().clear().apply()
+    fun size(b: Long): String = when {
+        b >= 1e9 -> String.format(Locale.US, "%.2f GB", b / 1e9)
+        b >= 1e7 -> String.format(Locale.US, "%.0f MB", b / 1e6)
+        else -> String.format(Locale.US, "%.1f MB", b / 1e6)
+    }
 }

@@ -1,0 +1,14 @@
+<resources>
+    <string-array name="theme_entries"><item>@string/theme_system</item><item>@string/theme_light</item><item>@string/theme_dark</item></string-array>
+    <string-array name="theme_values"><item>system</item><item>light</item><item>dark</item></string-array>
+    <string-array name="accent_entries"><item>@string/teal</item><item>@string/blue</item><item>@string/purple</item><item>@string/orange</item><item>@string/pink</item></string-array>
+    <string-array name="accent_values"><item>teal</item><item>blue</item><item>purple</item><item>orange</item><item>pink</item></string-array>
+    <string-array name="lang_entries"><item>@string/theme_system</item><item>English</item><item>বাংলা</item></string-array>
+    <string-array name="lang_values"><item>system</item><item>en</item><item>bn</item></string-array>
+    <string-array name="units_entries"><item>@string/units_bytes</item><item>@string/units_bits</item></string-array>
+    <string-array name="units_values"><item>bytes</item><item>bits</item></string-array>
+    <string-array name="sv_entries"><item>@string/sv_down</item><item>@string/sv_up</item><item>@string/sv_both</item></string-array>
+    <string-array name="sv_values"><item>down</item><item>up</item><item>both</item></string-array>
+    <string-array name="scope_entries"><item>@string/scope_mobile</item><item>@string/scope_total</item></string-array>
+    <string-array name="scope_values"><item>mobile</item><item>total</item></string-array>
+</resources>
