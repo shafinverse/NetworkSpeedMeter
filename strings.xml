@@ -84,4 +84,6 @@
     <string name="signal_wifi">وائی فائی سگنل</string>
     <string name="signal_mobile">موبائل سگنل</string>
     <string name="signal_none">کوئی کنکشن نہیں</string>
+    <string name="ping">پنگ</string>
+    <string name="show_ping">لائیو اسپیڈ کے نیچے پنگ دکھائیں</string>
 </resources>

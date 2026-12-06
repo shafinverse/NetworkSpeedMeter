@@ -59,14 +59,16 @@ class SpeedService : Service() {
         val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val pt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER }
-        pt.typeface = Typeface.create(Typeface.DEFAULT, 600, false)   // semi-bold: readable but not heavy
-        pt.textSize = 66f
-        while (pt.measureText(num) > s && pt.textSize > 20f) pt.textSize -= 2f
-        cv.drawText(num, s / 2f, 52f, pt)
-        pt.typeface = Typeface.create(Typeface.DEFAULT, 500, false)
+        // Condensed semi-bold lets the digits get taller while still fitting the square status bar icon.
+        val cond = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+        pt.typeface = Typeface.create(cond, 600, false)
+        pt.textSize = 74f
+        while (pt.measureText(num) > s - 2 && pt.textSize > 20f) pt.textSize -= 1f
+        cv.drawText(num, s / 2f, 54f, pt)
+        pt.typeface = Typeface.create(Typeface.DEFAULT, 600, false)   // unit: normal width (not condensed), semi-bold
         pt.textSize = 36f
-        while (pt.measureText(unit) > s && pt.textSize > 16f) pt.textSize -= 2f
-        cv.drawText(unit, s / 2f, 90f, pt)
+        while (pt.measureText(unit) > s - 2 && pt.textSize > 16f) pt.textSize -= 1f
+        cv.drawText(unit, s / 2f, 88f, pt)
         return IconCompat.createWithBitmap(bmp)
     }
 

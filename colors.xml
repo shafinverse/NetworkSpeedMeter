@@ -1,4 +1,4 @@
 <resources>
-    <color name="bg">#0D1117</color><color name="card">#161B22</color><color name="text">#E8EDF3</color>
-    <color name="mute">#8B96A5</color><color name="row_alt">#1C232D</color><color name="ul">#FFB340</color>
+    <color name="bg">#F2F5F9</color><color name="card">#FFFFFF</color><color name="text">#141A22</color>
+    <color name="mute">#5D6877</color><color name="row_alt">#EEF2F7</color><color name="ul">#C97800</color>
 </resources>

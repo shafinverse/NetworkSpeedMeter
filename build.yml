@@ -2,28 +2,92 @@ name: Build APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare Gradle project files
+        run: |
+          APPS=$(find . -type f -path '*/app/build.gradle.kts' | awk '{print length($0), $0}' | sort -n | cut -d' ' -f2-)
+          APP=$(echo "$APPS" | head -1)
+          COUNT=$(echo "$APPS" | grep -c . || true)
+          if [ "$COUNT" -gt 1 ]; then
+            echo "::warning::Found $COUNT app folders ($(echo $APPS | tr '\n' ' ')). Building the first one. Delete the extra copies from the repo."
+          fi
+          if [ -z "$APP" ]; then
+            echo "::error::app/build.gradle.kts not found in the repo. Upload the app folder."
+            ls -R | head -40
+            exit 1
+          fi
+          ROOT=$(dirname "$(dirname "$APP")")
+          echo "PROJECT_DIR=$ROOT" >> "$GITHUB_ENV"
+          cd "$ROOT"
+          rm -f settings.gradle build.gradle
+          cat > settings.gradle.kts <<'EOT'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "NetworkSpeedMeter"
+          include(":app")
+          EOT
+          cat > build.gradle.kts <<'EOT'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOT
+          printf 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8\n' > gradle.properties
+          echo "Project root: $ROOT"
+          ls -la
+          echo "::notice::Building from $ROOT. Source files: $(ls "$ROOT/app/src/main/java/com/shafin/networkspeedmeter/" | tr '\n' ' ')"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: 8.7
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          cd "$PROJECT_DIR"
+          gradle assembleDebug -PbuildNum=${{ github.run_number }} --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
-      - uses: actions/upload-artifact@v4
+      - name: Show the real error on the summary page
+        if: failure()
+        run: |
+          echo "Build failed. Real errors:"
+          grep -hiE '^e: |error: |aapt|execution failed|could not|unresolved|not found|reason:' build.log \
+            | sed 's#file:///home/runner/work/[^/]*/[^/]*/##' | sort -u | head -15 \
+            | while IFS= read -r line; do echo "::error::$line"; done
+          grep -h -A4 'What went wrong' build.log | head -8 \
+            | while IFS= read -r line; do echo "::error::$line"; done
+
+      - name: Rename APK
+        run: cp "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk" Network-SpeedMeter.apk
+
+      - name: Upload APK as artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: NetworkSpeedMeter-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: Network-SpeedMeter-APK
+          path: Network-SpeedMeter.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-${{ github.run_number }}
+          name: Network SpeedMeter v1.0 (build ${{ github.run_number }})
+          files: Network-SpeedMeter.apk

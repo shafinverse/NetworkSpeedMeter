@@ -64,6 +64,8 @@ class SettingsActivity : AppCompatActivity() {
 
         override fun onCreatePreferences(s: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.preferences, rootKey)
+            val ctx0 = requireContext()
+            findPreference<Preference>("about")?.summary = "Network SpeedMeter " + ctx0.packageManager.getPackageInfo(ctx0.packageName, 0).versionName
             findPreference<EditTextPreference>("limit_gb")?.apply {
                 setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
                 setOnPreferenceChangeListener { _, v -> (v as String).toDoubleOrNull()?.let { it >= 0 } == true }

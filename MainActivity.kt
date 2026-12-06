@@ -15,6 +15,8 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.util.TypedValue
 import android.view.Gravity
@@ -37,6 +39,8 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -58,7 +62,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var pageLive: LinearLayout
     private lateinit var pageUsage: LinearLayout
     private val tabIcons = ArrayList<ImageView>()
-    private val tabLabels = ArrayList<TextView>()
+    private lateinit var pingTv: TextView
+    private val ui = Handler(Looper.getMainLooper())
     private var running = false; private var toSettings = false
     private val DOWN = "https://speed.cloudflare.com/__down?bytes=25000000"
     private val UP = "https://speed.cloudflare.com/__up"
@@ -117,6 +122,8 @@ class MainActivity : AppCompatActivity() {
         lr.addView(half("↓ " + getString(R.string.download), dl), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         lr.addView(half("↑ " + getString(R.string.upload), ul), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         live.addView(tv(getString(R.string.live_speed), 16f, bold = true)); live.addView(lr)
+        pingTv = tv("", 13f, c(R.color.mute)).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0) }
+        live.addView(pingTv)
         col.addView(live)
 
         summary = card(); col.addView(summary)
@@ -148,12 +155,11 @@ class MainActivity : AppCompatActivity() {
 
         val bar = LinearLayout(this).apply { setBackgroundColor(c(R.color.card)); elevation = dp(8).toFloat() }
         listOf(Pair(R.drawable.ic_tab_live, R.string.tab_live), Pair(R.drawable.ic_tab_usage, R.string.tab_usage)).forEachIndexed { i, pr ->
-            val icon = ImageView(this).apply { setImageResource(pr.first) }
-            val lbl = tv(getString(pr.second), 11f)
-            tabIcons.add(icon); tabLabels.add(lbl)
+            val icon = ImageView(this).apply { setImageResource(pr.first); contentDescription = getString(pr.second) }
+            tabIcons.add(icon)
             val item = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(8))
-                addView(icon, LinearLayout.LayoutParams(dp(24), dp(24))); addView(lbl)
+                gravity = Gravity.CENTER; setPadding(0, dp(14), 0, dp(14))
+                addView(icon, LinearLayout.LayoutParams(dp(26), dp(26)))
                 setOnClickListener { selectTab(i) }
             }
             bar.addView(item, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
@@ -173,7 +179,7 @@ class MainActivity : AppCompatActivity() {
         pageUsage.visibility = if (i == 1) View.VISIBLE else View.GONE
         for (k in 0..1) {
             val colr = if (k == i) accent else c(R.color.mute)
-            tabIcons[k].imageTintList = ColorStateList.valueOf(colr); tabLabels[k].setTextColor(colr)
+            tabIcons[k].imageTintList = ColorStateList.valueOf(colr)
         }
         scroll.scrollTo(0, 0)
     }
@@ -188,7 +194,7 @@ class MainActivity : AppCompatActivity() {
         when (i.itemId) {
             1 -> { toSettings = true; startActivity(Intent(this, SettingsActivity::class.java)) }
             2 -> exportCsv()
-            3 -> AlertDialog.Builder(this).setTitle(R.string.app_name).setMessage(R.string.about_msg)
+            3 -> AlertDialog.Builder(this).setTitle(R.string.app_name).setMessage(getString(R.string.about_msg) + "\n\nVersion " + packageManager.getPackageInfo(packageName, 0).versionName)
                 .setPositiveButton(android.R.string.ok, null).show()
         }
         return true
@@ -199,8 +205,29 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         ContextCompat.registerReceiver(this, rx, IntentFilter(SpeedService.ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
         usage(); history()
+        ui.post(pingLoop)
     }
-    override fun onStop() { super.onStop(); unregisterReceiver(rx) }
+    override fun onStop() { super.onStop(); unregisterReceiver(rx); ui.removeCallbacks(pingLoop) }
+
+    /** Ping = TCP connect time to 1.1.1.1:443 (tiny, no real data used). Runs every 5 s while the app is open. */
+    private val pingLoop = object : Runnable {
+        override fun run() {
+            if (!Cfg.p(this@MainActivity).getBoolean("show_ping", true)) { pingTv.visibility = View.GONE }
+            else {
+                pingTv.visibility = View.VISIBLE
+                Thread {
+                    var ms = -1L
+                    try {
+                        val t = System.nanoTime(); val sk = Socket()
+                        sk.connect(InetSocketAddress("1.1.1.1", 443), 2000); sk.close()
+                        ms = (System.nanoTime() - t) / 1_000_000
+                    } catch (e: Exception) {}
+                    runOnUiThread { pingTv.text = getString(R.string.ping) + ": " + (if (ms >= 0) "$ms ms" else "–") }
+                }.start()
+            }
+            ui.postDelayed(this, 5000)
+        }
+    }
 
     private fun usage() {
         val sp = Cfg.p(this)
