@@ -19,11 +19,13 @@ import android.provider.MediaStore
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
+import android.view.View
 import android.view.MenuItem
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -51,7 +53,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private lateinit var btn: Button
     private lateinit var hist: LinearLayout
-    private var accent = 0; private var cnt = 0
+    private var accent = 0; private var cnt = 0; private var tab = 0
+    private lateinit var scroll: ScrollView
+    private lateinit var pageLive: LinearLayout
+    private lateinit var pageUsage: LinearLayout
+    private val tabIcons = ArrayList<ImageView>()
+    private val tabLabels = ArrayList<TextView>()
     private var running = false; private var toSettings = false
     private val DOWN = "https://speed.cloudflare.com/__down?bytes=25000000"
     private val UP = "https://speed.cloudflare.com/__up"
@@ -64,10 +71,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val fs: Float get() = when (Cfg.p(this).getString("font_size", "normal")) { "small" -> 0.88f; "large" -> 1.18f; else -> 1f }
     private fun c(id: Int) = ContextCompat.getColor(this, id)
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun tv(t: CharSequence, sz: Float, color: Int = c(R.color.text), bold: Boolean = false) = TextView(this).apply {
-        text = t; textSize = sz; setTextColor(color); if (bold) setTypeface(null, Typeface.BOLD)
+        text = t; textSize = sz * fs; setTextColor(color); if (bold) setTypeface(null, Typeface.BOLD)
     }
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(16))
@@ -79,7 +87,7 @@ class MainActivity : AppCompatActivity() {
         val r = LinearLayout(this); r.setBackgroundColor(bg)
         cells.forEachIndexed { i, t ->
             r.addView(TextView(this).apply {
-                text = t; setTextColor(fg); textSize = 13f
+                text = t; setTextColor(fg); textSize = 13f * fs
                 gravity = if (i == 0) Gravity.START else Gravity.CENTER
                 setPadding(dp(8), dp(8), dp(8), dp(8)); if (bold) setTypeface(null, Typeface.BOLD)
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, if (i == 0) 1.3f else 1f))
@@ -97,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(tb)
 
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(12)) }
+        val colUsage = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(12)) }
 
         val live = card()
         dl = tv("0 B/s", 24f, accent, true); ul = tv("0 B/s", 24f, c(R.color.ul), true)
@@ -113,10 +122,10 @@ class MainActivity : AppCompatActivity() {
         summary = card(); col.addView(summary)
 
         val tc = card(); table = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        tc.addView(tv(getString(R.string.daily_usage), 16f, bold = true)); tc.addView(table); col.addView(tc)
+        tc.addView(tv(getString(R.string.daily_usage), 16f, bold = true)); tc.addView(table); colUsage.addView(tc)
 
         val wc = card(); weekBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        wc.addView(tv(getString(R.string.weekly_usage), 16f, bold = true)); wc.addView(weekBox); col.addView(wc)
+        wc.addView(tv(getString(R.string.weekly_usage), 16f, bold = true)); wc.addView(weekBox); colUsage.addView(wc)
 
         val test = card()
         btn = btnOf(getString(R.string.start_test)).apply { setOnClickListener { runTest() } }
@@ -128,15 +137,48 @@ class MainActivity : AppCompatActivity() {
         hist = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         hc.addView(tv(getString(R.string.history), 16f, bold = true)); hc.addView(hist); col.addView(hc)
 
+        pageLive = col; pageUsage = colUsage
+        val pages = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        pages.addView(col, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        pages.addView(colUsage, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         val frame = FrameLayout(this)
-        frame.addView(col, FrameLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels, dp(640)), WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
-        root.addView(ScrollView(this).apply { addView(frame) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        frame.addView(pages, FrameLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels, dp(640)), WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
+        scroll = ScrollView(this).apply { addView(frame) }
+        root.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+
+        val bar = LinearLayout(this).apply { setBackgroundColor(c(R.color.card)); elevation = dp(8).toFloat() }
+        listOf(Pair(R.drawable.ic_tab_live, R.string.tab_live), Pair(R.drawable.ic_tab_usage, R.string.tab_usage)).forEachIndexed { i, pr ->
+            val icon = ImageView(this).apply { setImageResource(pr.first) }
+            val lbl = tv(getString(pr.second), 11f)
+            tabIcons.add(icon); tabLabels.add(lbl)
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(8))
+                addView(icon, LinearLayout.LayoutParams(dp(24), dp(24))); addView(lbl)
+                setOnClickListener { selectTab(i) }
+            }
+            bar.addView(item, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        }
+        root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         setContentView(root)
+        selectTab(b?.getInt("tab") ?: 0)
 
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         ContextCompat.startForegroundService(this, Intent(this, SpeedService::class.java))
     }
+
+    private fun selectTab(i: Int) {
+        tab = i
+        pageLive.visibility = if (i == 0) View.VISIBLE else View.GONE
+        pageUsage.visibility = if (i == 1) View.VISIBLE else View.GONE
+        for (k in 0..1) {
+            val colr = if (k == i) accent else c(R.color.mute)
+            tabIcons[k].imageTintList = ColorStateList.valueOf(colr); tabLabels[k].setTextColor(colr)
+        }
+        scroll.scrollTo(0, 0)
+    }
+
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putInt("tab", tab) }
 
     override fun onCreateOptionsMenu(m: Menu): Boolean {
         m.add(0, 1, 0, R.string.settings); m.add(0, 2, 1, R.string.export_csv); m.add(0, 3, 2, R.string.about)
@@ -146,7 +188,7 @@ class MainActivity : AppCompatActivity() {
         when (i.itemId) {
             1 -> { toSettings = true; startActivity(Intent(this, SettingsActivity::class.java)) }
             2 -> exportCsv()
-            3 -> AlertDialog.Builder(this).setTitle(R.string.app_name).setMessage(R.string.about_msg)
+            3 -> AlertDialog.Builder(this).setTitle(R.string.app_name).setMessage(getString(R.string.about_msg) + "\n\nVersion " + packageManager.getPackageInfo(packageName, 0).versionName)
                 .setPositiveButton(android.R.string.ok, null).show()
         }
         return true

@@ -1,11 +1,16 @@
 package com.shafin.networkspeedmeter
 
+import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.text.InputType
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -51,8 +56,16 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        private fun refreshBattery() {
+            val ctx = requireContext()
+            val ok = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
+            findPreference<Preference>("battery")?.summary = getString(if (ok) R.string.battery_done else R.string.battery_sum)
+        }
+
         override fun onCreatePreferences(s: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.preferences, rootKey)
+            val ctx0 = requireContext()
+            findPreference<Preference>("about")?.summary = "Network SpeedMeter " + ctx0.packageManager.getPackageInfo(ctx0.packageName, 0).versionName
             findPreference<EditTextPreference>("limit_gb")?.apply {
                 setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
                 setOnPreferenceChangeListener { _, v -> (v as String).toDoubleOrNull()?.let { it >= 0 } == true }
@@ -68,9 +81,37 @@ class SettingsActivity : AppCompatActivity() {
                     .setNegativeButton(R.string.cancel, null).show()
                 true
             }
+            findPreference<Preference>("battery")?.setOnPreferenceClickListener {
+                val pkg = requireContext().packageName
+                try { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$pkg"))) }
+                catch (e: Exception) {
+                    try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e2: Exception) {}
+                }
+                true
+            }
+            findPreference<Preference>("whats_new")?.setOnPreferenceClickListener {
+                AlertDialog.Builder(requireContext()).setTitle(R.string.whats_new).setMessage(R.string.whats_new_msg)
+                    .setPositiveButton(android.R.string.ok, null).show()
+                true
+            }
+            findPreference<Preference>("rate")?.setOnPreferenceClickListener {
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Cfg.RATE_URL))) }
+                catch (e: Exception) { Toast.makeText(requireContext(), Cfg.RATE_URL, Toast.LENGTH_LONG).show() }
+                true
+            }
+            findPreference<Preference>("share")?.setOnPreferenceClickListener {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_msg) + "\n" + Cfg.RATE_URL)
+                startActivity(Intent.createChooser(send, getString(R.string.share_app)))
+                true
+            }
         }
 
-        override fun onResume() { super.onResume(); Cfg.p(requireContext()).registerOnSharedPreferenceChangeListener(listener) }
+        override fun onResume() {
+            super.onResume()
+            Cfg.p(requireContext()).registerOnSharedPreferenceChangeListener(listener)
+            refreshBattery()
+        }
         override fun onPause() { super.onPause(); Cfg.p(requireContext()).unregisterOnSharedPreferenceChangeListener(listener) }
     }
 }

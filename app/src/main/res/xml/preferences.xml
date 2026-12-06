@@ -2,6 +2,7 @@
     <PreferenceCategory android:title="@string/cat_appearance">
         <ListPreference android:key="theme" android:title="@string/theme" android:entries="@array/theme_entries" android:entryValues="@array/theme_values" android:defaultValue="system" app:useSimpleSummaryProvider="true"/>
         <ListPreference android:key="accent" android:title="@string/accent" android:entries="@array/accent_entries" android:entryValues="@array/accent_values" android:defaultValue="teal" app:useSimpleSummaryProvider="true"/>
+        <ListPreference android:key="font_size" android:title="@string/font_size" android:entries="@array/fs_entries" android:entryValues="@array/fs_values" android:defaultValue="normal" app:useSimpleSummaryProvider="true"/>
         <ListPreference android:key="language" android:title="@string/language" android:entries="@array/lang_entries" android:entryValues="@array/lang_values" android:defaultValue="system" app:useSimpleSummaryProvider="true"/>
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/cat_limit">
@@ -14,6 +15,12 @@
         <ListPreference android:key="status_value" android:title="@string/status_value" android:entries="@array/sv_entries" android:entryValues="@array/sv_values" android:defaultValue="down" app:useSimpleSummaryProvider="true"/>
         <ListPreference android:key="units" android:title="@string/units" android:entries="@array/units_entries" android:entryValues="@array/units_values" android:defaultValue="bytes" app:useSimpleSummaryProvider="true"/>
         <SwitchPreferenceCompat android:key="start_boot" android:title="@string/start_boot" android:defaultValue="true"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/cat_more">
+        <Preference android:key="battery" android:title="@string/battery_opt"/>
+        <Preference android:key="whats_new" android:title="@string/whats_new"/>
+        <Preference android:key="rate" android:title="@string/rate_app"/>
+        <Preference android:key="share" android:title="@string/share_app"/>
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/cat_data">
         <Preference android:key="clear_history" android:title="@string/clear_history"/>

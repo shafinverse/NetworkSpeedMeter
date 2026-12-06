@@ -66,4 +66,25 @@
     <string name="clear_confirm">This deletes test history and data usage records.</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
+    <string name="down_short">Down</string>
+    <string name="up_short">Up</string>
+    <string name="font_size">Font size</string>
+    <string name="fs_small">Small</string>
+    <string name="fs_normal">Normal</string>
+    <string name="fs_large">Large</string>
+    <string name="cat_more">More</string>
+    <string name="battery_opt">Battery optimization</string>
+    <string name="battery_sum">Set to Unrestricted so the speed meter keeps running</string>
+    <string name="battery_done">Already unrestricted</string>
+    <string name="whats_new">What’s new</string>
+    <string name="whats_new_msg">Version 1.1\n• Down / Up icons in the notification panel\n• Home screen widget\n• Font size setting\n• Hindi, Arabic and Urdu languages\n• Battery optimization shortcut</string>
+    <string name="rate_app">Rate this app</string>
+    <string name="share_app">Share this app</string>
+    <string name="share_msg">Try Network SpeedMeter, a live internet speed meter and data usage tracker:</string>
+    <string name="widget_desc">Live speed and today’s data usage</string>
+    <string name="tab_live">Live</string>
+    <string name="tab_usage">Usage</string>
+    <string name="signal_wifi">Wi-Fi signal</string>
+    <string name="signal_mobile">Mobile signal</string>
+    <string name="signal_none">No connection</string>
 </resources>

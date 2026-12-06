@@ -63,4 +63,25 @@
     <string name="clear_confirm">এতে টেস্ট হিস্টোরি ও ডেটা ব্যবহারের রেকর্ড মুছে যাবে।</string>
     <string name="delete">মুছুন</string>
     <string name="cancel">বাতিল</string>
+    <string name="down_short">ডাউন</string>
+    <string name="up_short">আপ</string>
+    <string name="font_size">ফন্ট সাইজ</string>
+    <string name="fs_small">ছোট</string>
+    <string name="fs_normal">সাধারণ</string>
+    <string name="fs_large">বড়</string>
+    <string name="cat_more">আরও</string>
+    <string name="battery_opt">ব্যাটারি অপটিমাইজেশন</string>
+    <string name="battery_sum">স্পিড মিটার চালু রাখতে Unrestricted করুন</string>
+    <string name="battery_done">আগে থেকেই Unrestricted</string>
+    <string name="whats_new">নতুন কী আছে</string>
+    <string name="whats_new_msg">ভার্সন ১.১\n• নোটিফিকেশনে Down / Up আইকন\n• হোম স্ক্রিন উইজেট\n• ফন্ট সাইজ সেটিং\n• হিন্দি, আরবি ও উর্দু ভাষা\n• ব্যাটারি অপটিমাইজেশন শর্টকাট</string>
+    <string name="rate_app">অ্যাপ রেট করুন</string>
+    <string name="share_app">অ্যাপ শেয়ার করুন</string>
+    <string name="share_msg">Network SpeedMeter ব্যবহার করে দেখুন, লাইভ ইন্টারনেট স্পিড মিটার ও ডেটা ট্র্যাকার:</string>
+    <string name="widget_desc">লাইভ স্পিড ও আজকের ডেটা ব্যবহার</string>
+    <string name="tab_live">লাইভ</string>
+    <string name="tab_usage">ব্যবহার</string>
+    <string name="signal_wifi">ওয়াই-ফাই সিগন্যাল</string>
+    <string name="signal_mobile">মোবাইল সিগন্যাল</string>
+    <string name="signal_none">সংযোগ নেই</string>
 </resources>

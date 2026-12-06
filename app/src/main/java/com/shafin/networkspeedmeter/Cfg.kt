@@ -7,6 +7,9 @@ import androidx.preference.PreferenceManager
 import java.util.*
 
 object Cfg {
+    /** Change this to your GitHub repo / release page if the app is not on Google Play. */
+    const val RATE_URL = "https://play.google.com/store/apps/details?id=com.shafin.networkspeedmeter"
+
     fun p(c: Context): SharedPreferences = PreferenceManager.getDefaultSharedPreferences(c)
 
     fun accentStyle(c: Context): Int = when (p(c).getString("accent", "teal")) {
