@@ -23,7 +23,12 @@ jobs:
 
       - name: Prepare Gradle project files
         run: |
-          APP=$(find . -type f -path '*/app/build.gradle.kts' | head -1)
+          APPS=$(find . -type f -path '*/app/build.gradle.kts' | awk '{print length($0), $0}' | sort -n | cut -d' ' -f2-)
+          APP=$(echo "$APPS" | head -1)
+          COUNT=$(echo "$APPS" | grep -c . || true)
+          if [ "$COUNT" -gt 1 ]; then
+            echo "::warning::Found $COUNT app folders ($(echo $APPS | tr '\n' ' ')). Building the first one. Delete the extra copies from the repo."
+          fi
           if [ -z "$APP" ]; then
             echo "::error::app/build.gradle.kts not found in the repo. Upload the app folder."
             ls -R | head -40
@@ -48,6 +53,7 @@ jobs:
           printf 'android.useAndroidX=true\norg.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8\n' > gradle.properties
           echo "Project root: $ROOT"
           ls -la
+          echo "::notice::Building from $ROOT. Source files: $(ls "$ROOT/app/src/main/java/com/shafin/networkspeedmeter/" | tr '\n' ' ')"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -58,7 +64,7 @@ jobs:
         run: |
           set -o pipefail
           cd "$PROJECT_DIR"
-          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          gradle assembleDebug -PbuildNum=${{ github.run_number }} --no-daemon --console=plain 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: Show the real error on the summary page
         if: failure()
